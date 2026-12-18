@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Goal Challenge | Provo</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#071a35;color:#fffdf5;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main {width:min(900px,94%);margin:20px auto 40px}
+nav,header,.score,.controls,label {display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,button {color:inherit}
+nav {font-size:.92rem;color:#c6dcff}
+h1 {font-size:clamp(26px,5vw,44px);line-height:1.1;letter-spacing:-.04em;margin:18px 0}
+small,.score span {display:block;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:700;color:#aec9ed}
+header div {text-align:right;white-space:nowrap}
+.score {padding:12px 5%;background:#143761;border-radius:16px 16px 0 0;text-align:center}
+.score b {font-size:clamp(16px,3vw,24px);font-variant-numeric:tabular-nums}
+#wind,#best {color:#ffe17d}
+svg {display:block;width:100%;background:#446cb6}
+.panel {background:#102d52;border-radius:0 0 16px 16px;padding:16px 5% 22px}
+#message {margin:0 0 14px;font-weight:600;min-height:1.5em}
+.controls {gap:5%}
+.setting {flex:1;min-width:0}
+label {font-size:14px;font-weight:600}
+output {color:#97e8ff}
+.meter {height:16px;border-radius:4px;position:relative;margin:10px 0;background:#38567a}
+.meter div {position:absolute;height:100%;background:#46c993;border-radius:3px}
+.meter .needle {margin-left:-2px;background:white;width:4px;height:24px;top:-4px;box-shadow:0 0 4px #071a35}
+button {cursor:pointer;font:inherit;font-weight:700;border:0;border-radius:8px;background:#ffdb69;color:#10213c;padding:13px 22px;min-width:150px}
+button:disabled {opacity:.65}
+button:hover:enabled {background:#ffebaa}
+:focus-visible {outline:3px solid #82deff;outline-offset:4px}
+p {color:#c5d8ef;font-size:.94rem}
+@media(max-width:640px){
+ .controls {flex-wrap:wrap;row-gap:16px}
+ button {width:100%}
+ .score {padding:10px 3%;gap:5px}
+ .score span {font-size:9px}
+ label {gap:2px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="fromscratch.html">← BYU Football</a><a href="index.html">My Resume</a></nav>
+<header><h1>Field Goal Challenge</h1><div><small>Best score</small><strong id="best">0 / 15</strong></div></header>
+<div class="score">
+    <div><span>Kick</span><b id="round"></b></div>
+    <div><span>Distance</span><b id="yards"></b></div>
+    <div><span>Wind</span><b id="wind"></b></div>
+    <div><span>Score</span><b id="score">0</b></div>
+</div>
+<svg viewBox="0 0 900 390" role="img" aria-label="Football field beneath the mountains at sunset. Aim between the yellow uprights.">
+<defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3659a1"/><stop offset=".65" stop-color="#ef99a0"/><stop offset="1" stop-color="#ffd281"/></linearGradient>
+    <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#137865"/><stop offset="1" stop-color="#073f42"/></linearGradient>
+    <pattern id="fans" width="31" height="12" patternUnits="userSpaceOnUse">
+        <rect width="31" height="12" fill="#172e54"/><path stroke="#4d81c8" stroke-width="4" d="M0 3h9m6 0h5M6 10h12m5 0h7"/><path stroke="#ffebe2" stroke-width="3" d="M11 3h3m8 0h5M0 9h4"/>
+    </pattern>
+</defs>
+<rect width="900" height="210" fill="url(#sky)"/>
+<circle cx="690" cy="100" r="45" fill="#ffe4a7"/>
+<path fill="#665d92" d="M0 110L70 82 100 91 192 32 245 83 291 61 405 135 517 82 552 101 622 67 712 140 819 43 900 101V211H0Z"/>
+<path fill="#ffe3dd" d="M135 69L192 32 245 83 195 56 177 70 181 53ZM763 94L819 43 865 76 820 62 815 76 808 66Z"/>
+<path fill="#333f73" d="M0 89L127 140 260 93 434 166 525 122 600 140 715 111 793 132 900 73V211H0Z"/>
+<path fill="url(#fans)" stroke="#97bcfa" stroke-width="4" d="M0 132L245 169H655L900 132V215H0Z"/>
+<rect y="211" width="900" height="33" fill="#104396"/>
+<text x="450" y="235" fill="white" text-anchor="middle" font-family="Arial" font-weight="900" font-size="25" letter-spacing="14">PROVO</text>
+<rect y="244" width="900" height="146" fill="url(#grass)"/>
+<path stroke="#d4f5df" stroke-width="3" opacity=".8" d="M0 244H900M0 262H900M0 290H900M0 336H900M240 244L0 384M660 244L900 384"/>
+<path stroke="white" stroke-dasharray="4 9" stroke-width="11" opacity=".65" d="M385 248L318 390M515 248L582 390"/>
+<g id="posts" stroke="#ffdb54" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M450 210V145M365 35V145H535V35"/>
+    <path stroke="#082862" stroke-width="19" d="M450 210V180"/>
+</g>
+<line id="guide" x1="450" y1="350" x2="450" y2="110" stroke="white" stroke-width="3" stroke-dasharray="7 8" opacity=".85"/>
+<ellipse cx="450" cy="376" rx="32" ry="6" fill="#00282d"/>
+<g id="ball" transform="translate(450 349)">
+    <path d="M0 -28Q32 0 0 28Q-32 0 0 -28" fill="#aa532c" stroke="#4b2419" stroke-width="3"/>
+    <path stroke="#fff5da" stroke-width="3" d="M-10 -15H10M-10 15H10M0 -10V10M-5 -6H5M-5 0H5M-5 6H5"/>
+</g>
+</svg>
+<div class="panel">
+    <div id="message" role="status"></div>
+    <div class="controls">
+        <div class="setting">
+            <label>Aim <output id="direction">Center</output></label>
+            <div class="meter"><div id="aimZone"></div><div class="needle" id="aim"></div></div>
+        </div>
+        <div class="setting">
+            <label>Power <output id="power">0%</output></label>
+            <div class="meter"><div id="zone"></div><div class="needle" id="needle"></div></div>
+        </div>
+        <button id="kick">Start aim</button>
+    </div>
+</div>
+<p><strong>How to play</strong> · Tap the button or press Space to start aiming. Press again to lock your aim, then once more to kick. Try to stop both markers in green. Wind shifts the aim target on each of your five kicks.</p>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const button = get('kick'), ball = get('ball'), guide = get('guide');
+let round = 0, score = 0, best = 0, yards, wind, angle, power, start, phase;
+try { best = Number(localStorage.provoBest) || 0; } catch {}
+
+function zone(id, center) {
+    const left = Math.max(0, center - 9);
+    get(id).style.left = left + '%';
+    get(id).style.width = Math.min(18, center + 9 - left, 100 - left) + '%';
+}
+
+function scoreboard() {
+    best = Math.max(score, best);
+    get('score').textContent = score;
+    get('best').textContent = best + ' / 15';
+}
+
+function prepare() {
+    if (round === 5) round = score = 0;
+    yards = 25 + round * 7;
+    wind = (2 + round * 3 + Math.floor(Math.random()*4)) * (Math.random()<0.5 ? -1 : 1);
+    get('round').textContent = ++round + ' / 5';
+    get('yards').textContent = yards + ' yd';
+    get('wind').textContent = (wind<0 ? '← ' : '→ ') + Math.abs(wind) + ' mph';
+    scoreboard();
+    get('message').textContent = 'Aim against the wind, then lock in your power.';
+    zone('aimZone', 50 - wind * yards / 21);
+    zone('zone', yards * 1.5 + 6);
+    ball.getAnimations().forEach(animation => animation.cancel());
+    guide.style.visibility = 'visible';
+    phase = 'ready';
+    draw(0, 0);
+    button.textContent = 'Start aim';
+}
+
+// Both meters use the same back-and-forth motion.
+function draw(aim, strength) {
+    angle = aim;
+    power = strength;
+    get('aim').style.left = (50 + angle / 0.6) + '%';
+    get('needle').style.left = power + '%';
+    get('direction').textContent = angle ? Math.abs(angle) + (angle<0 ? '° L' : '° R') : 'Center';
+    get('power').textContent = Math.round(power) + '%';
+    guide.setAttribute('x2', 450 + angle * 7);
+}
+
+function tick() {
+    if (phase !== 'aim' && phase !== 'power') return;
+    const progress = (performance.now() - start) / (15.4 - round * 1.4);
+    const value = 100 - Math.abs(100 - progress % 200);
+    if (phase === 'aim') draw(Math.round(value * 0.6 - 30), 0);
+    else draw(angle, value);
+    requestAnimationFrame(tick);
+}
+
+async function kick() {
+    phase = 'flight';
+    button.disabled = true;
+    button.textContent = 'In flight…';
+    guide.style.visibility = 'hidden';
+    const drift = wind * yards / 5;
+    const offset = angle * 7 + drift;
+    const height = Math.max(42, 140 - (power - yards * 1.5 + 3) * 3.5);
+
+    // Sample the arc and let the browser animate between points.
+    const path = Array.from({length: 11}, (_, i) => {
+        const t = i / 10;
+        const x = 450 + angle * 7 * t + drift * t * t;
+        const y = 349 + (height - 349) * t - 420 * t * (1 - t);
+        return {transform: `translate(${x}px,${y}px) scale(${1-.79*t}) rotate(${720*t}deg)`};
+    });
+    await ball.animate(path, {duration: 1000, fill: 'forwards'}).finished;
+
+    let result = 'Good! +3';
+    if (height > 140) result = 'Short.';
+    else if (Math.abs(offset) > 80) result = offset < 0 ? 'Wide left.' : 'Wide right.';
+    else score += 3;
+    scoreboard();
+    try { localStorage.provoBest = best; } catch {}
+    get('message').textContent = result + (round === 5 ? ' Final score ' + score + ' / 15.' : '');
+    button.disabled = false;
+    button.textContent = round === 5 ? 'Play again' : 'Next kick';
+    phase = 'next';
+}
+
+button.onclick = () => {
+    if (phase === 'next') return prepare();
+    if (phase === 'power') return kick();
+    start = performance.now();
+    phase = phase === 'ready' ? 'aim' : 'power';
+    button.textContent = phase === 'aim' ? 'Lock aim' : 'Kick!';
+    if (phase === 'aim') tick();
+};
+document.onkeydown = event => {
+    if (event.code !== 'Space') return;
+    event.preventDefault();
+    if (!event.repeat) button.click();
+};
+prepare();
+</script>
+</body>
+</html>
